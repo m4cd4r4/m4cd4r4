@@ -180,6 +180,7 @@ def header_firefly(t):
 # ---------------------------------------------------------------- project cards
 
 CW, CH, GAP = 411, 248, 8          # the gap is clear space on the right and below, part of every card
+WIDE = 834, 308                    # one card across both columns; narrow screens get the normal size instead
 
 
 def chips(t, kinds, right):
@@ -193,8 +194,8 @@ def chips(t, kinds, right):
     return out
 
 
-def card(t, title, line, kinds, css, art):
-    w, h = CW, CH
+def card(t, title, line, kinds, css, art, wide=False):
+    w, h = WIDE if wide else (CW, CH)
     return svg(w + GAP, h + GAP, f"{title}: {line}", css,
                f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="10" fill="{t["panel"]}" stroke="{t["line"]}"/>'
                + text(title, 20, 36, 20, t["fg"], "head", -.01) + chips(t, kinds, w - 20)
@@ -205,11 +206,11 @@ def ui(name):
     return "data:image/webp;base64," + base64.b64encode((HERE / "ui" / f"{name}.webp").read_bytes()).decode()
 
 
-def shot_card(t, title, line, kinds, shots, css="", cls="", delay=0, tall=None):
+def shot_card(t, title, line, kinds, shots, css="", cls="", delay=0, tall=None, wide=False):
     """A card with a real screenshot running off its bottom edge.
 
     A second shot fades in over the first; with reduced motion set, the first one stays."""
-    w, h, x, top = CW, CH, 20, 78
+    (w, h), x, top = WIDE if wide else (CW, CH), 20, 78
     iw = w - 40
     window = f"M{x} {h}V{top + 8}q0-8 8-8h{iw - 16}q8 0 8 8V{h}"
     if len(shots) > 1 and not css:
@@ -223,7 +224,7 @@ def shot_card(t, title, line, kinds, shots, css="", cls="", delay=0, tall=None):
                 f'preserveAspectRatio="xMidYMin slice" href="{ui(name)}"/>')
     return card(t, title, line, kinds, css,
                 f'<defs><clipPath id="u"><path d="{window}z"/></clipPath></defs><g clip-path="url(#u)">{img}</g>'
-                f'<path d="{window}" fill="none" stroke="{t["line"]}"/><path d="M10 {h - .5}H{w - 10}" stroke="{t["line"]}"/>')
+                f'<path d="{window}" fill="none" stroke="{t["line"]}"/><path d="M10 {h - .5}H{w - 10}" stroke="{t["line"]}"/>', wide)
 
 
 def card_portpilot(t):
@@ -245,16 +246,18 @@ def card_questlog(t):
 
 
 def card_cosy(t):
-    return shot_card(t, "Cosy Arcade", "Four small browser games for young children.", ("App",), ["cosyarcade"])
-
-
-def card_bohm(t):
-    return shot_card(t, "Double slit", "Particles riding Bohm’s pilot wave.", ("App",), ["bohm-still", "bohm"],
+    return shot_card(t, "Cosy Arcade", "Four small browser games for young children.", ("App",), ["cosyarcade", "cosyarcade-intro"],
                      css="@media (prefers-reduced-motion:reduce){.live{display:none}}", cls="live")
 
 
-def card_550(t):
-    return shot_card(t, "550 AU", "The Sun as a telescope, simulated with real physics.", ("App",), ["550au-ring", "550au-lens"], delay=5)
+def card_cosmos(t, wide=False):
+    end = "-wide" if wide else ""
+    return shot_card(t, "Cosmos Collective", "Real astronomical data, made to explore.", ("App",),
+                     [f"cosmos-webb{end}", f"cosmos-explore{end}"], delay=5, wide=wide)
+
+
+def product_solaisoft(t, wide=False):
+    return shot_card(t, "Solaisoft", "SEO and app development in Perth.", ("Studio",), ["solaisoft-wide" if wide else "solaisoft"], wide=wide)
 
 
 def product_azureprep(t):
@@ -300,7 +303,9 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     made = {"header": header_firefly, "product-azureprep": product_azureprep, "product-tagsheet": product_tagsheet,
             "card-portpilot": card_portpilot, "card-cornerman": card_cornerman,
-            "card-questlog": card_questlog, "card-bohm": card_bohm, "card-echoes": card_echoes, "card-550au": card_550,
+            "card-questlog": card_questlog, "card-echoes": card_echoes, "card-cosmos": card_cosmos,
+            "card-cosmos-wide": lambda t: card_cosmos(t, True), "product-solaisoft": product_solaisoft,
+            "product-solaisoft-wide": lambda t: product_solaisoft(t, True),
             "card-alight": card_alight, "card-cosyarcade": card_cosy}
     for name, fn in made.items():
         for theme, t in THEMES.items():
