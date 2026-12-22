@@ -1,6 +1,7 @@
 """Draws the animated SVGs on the profile page.
 
-usage: python scripts/build_art.py <calendar.json> <out-dir>
+usage: python scripts/build_art.py <out-dir>                  the header, products and cards
+       python scripts/build_art.py <out-dir> <calendar.json>  the contribution skyline only
 
 Every file is one self-contained SVG: text is outlined, motion is CSS keyframes, there is no
 script and nothing is loaded from elsewhere, so GitHub's image proxy serves it as it is.
@@ -89,7 +90,7 @@ def spline(points, t):
 
 # ---------------------------------------------------------------- header: the cat and the firefly
 
-def header_firefly(t, _cal):
+def header_firefly(t):
     W, H, dur = 846, 250, 14
     cx, cy, k = 596, 22, 3.3                               # cat origin and scale
     nose = (cx + (32 + 4) * k, cy + (32.4 + 1) * k)
@@ -502,14 +503,16 @@ def card_550(t):
 
 
 def main():
-    raw = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
-    cal = raw["data"]["viewer"]["contributionsCollection"]["contributionCalendar"]
-    out = Path(sys.argv[2])
+    out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
-    made = {"header-firefly": lambda t: header_firefly(t, cal), "rooftops": lambda t: rooftops(t, cal),
-            "product-azureprep": product_azureprep, "product-tagsheet": product_tagsheet, "product-alight": product_alight,
-            "card-portpilot": card_portpilot, "card-cornerman": card_cornerman,
-            "card-questlog": card_questlog, "card-bohm": card_bohm, "card-echoes": card_echoes, "card-550au": card_550}
+    if len(sys.argv) > 2:
+        raw = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
+        cal = raw["data"]["user"]["contributionsCollection"]["contributionCalendar"]
+        made = {"rooftops": lambda t: rooftops(t, cal)}
+    else:
+        made = {"header": header_firefly, "product-azureprep": product_azureprep, "product-tagsheet": product_tagsheet,
+                "product-alight": product_alight, "card-portpilot": card_portpilot, "card-cornerman": card_cornerman,
+                "card-questlog": card_questlog, "card-bohm": card_bohm, "card-echoes": card_echoes, "card-550au": card_550}
     for name, fn in made.items():
         for theme, t in THEMES.items():
             s = fn(t)
