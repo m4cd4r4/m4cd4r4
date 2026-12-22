@@ -33,9 +33,3 @@ More about each one at [**macdaraomurchu.com**](https://macdaraomurchu.com).
 - [hotosm/drone-tm #752](https://github.com/hotosm/drone-tm/pull/752): more reliable parsing of the area a drone has to map
 - [spacepy #832](https://github.com/spacepy/spacepy/pull/832): fixed a crash when reading times from some file names
 - Also in [astroquery](https://github.com/astropy/astroquery/pull/3551), [astroplan](https://github.com/astropy/astroplan/pull/636), [OpenFn/lightning](https://github.com/OpenFn/lightning/pull/4590), [space-squid](https://github.com/zardoy/space-squid/pull/16) and [ifme](https://github.com/ifmeorg/ifme/pull/2402)
-
-### The last year
-
-One tower a week, one window a day. Redrawn daily.
-
-<a href="https://github.com/m4cd4r4"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/m4cd4r4/m4cd4r4/art/rooftops-dark.svg"><img src="https://raw.githubusercontent.com/m4cd4r4/m4cd4r4/art/rooftops-light.svg" width="846" alt="A cat crosses a skyline drawn from a year of GitHub contributions, one tower per week."></picture></a>
