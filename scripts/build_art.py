@@ -67,8 +67,8 @@ def kf(name, frames):
     return f"@keyframes {name}{{" + "".join(f"{n(p)}%{{{c}}}" for p, c in frames) + "}"
 
 
-def svg(w, h, label, css, body):
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
+def svg(w, h, label, css, body, top=0):
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 {top} {w} {h}" '
             f'role="img" aria-label="{label}"><title>{label}</title><style>{css}'
             "@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>"
             f"{body}</svg>\n")
@@ -173,14 +173,13 @@ def header_firefly(t):
             f'<stop offset="1" stop-color="{EYE}" stop-opacity="0"/></radialGradient></defs>')
     fly = (f'<g class="fly"><circle class="glow" r="17" fill="url(#gl)"/><circle r="3.6" fill="{EYE}"/>'
            '<circle r="1.5" fill="#fff8e1"/></g>')
-    return svg(W, H, "Hi, I’m Macdara. I’m a developer in Perth. A black and white cat watches a firefly.", "".join(css),
-               f'{defs}<g fill="{t["fg"]}">{"".join(letters)}</g>{cat}{fly}')
+    return svg(W, 208, "Hi, I’m Macdara. I’m a developer in Perth. A black and white cat watches a firefly.", "".join(css),
+               f'{defs}<g fill="{t["fg"]}">{"".join(letters)}</g>{cat}{fly}', top=16)
 
 
 # ---------------------------------------------------------------- project cards
 
-CW, CH = 413, 248
-PW, PH = 276, 259
+CW, CH, GAP = 411, 248, 8          # the gap is clear space on the right and below, part of every card
 
 
 def chips(t, kinds, right):
@@ -194,22 +193,24 @@ def chips(t, kinds, right):
     return out
 
 
-def card(t, title, line, kinds, css, art, w=CW, h=CH):
-    return svg(w, h, f"{title}: {' '.join(line) if isinstance(line, tuple) else line}", css,
+def card(t, title, line, kinds, css, art):
+    w, h = CW, CH
+    return svg(w + GAP, h + GAP, f"{title}: {line}", css,
                f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="10" fill="{t["panel"]}" stroke="{t["line"]}"/>'
                + text(title, 20, 36, 20, t["fg"], "head", -.01) + chips(t, kinds, w - 20)
-               + "".join(text(v, 20, 60 + i * 19, 14.5, t["mute"]) for i, v in enumerate(line if isinstance(line, tuple) else (line,))) + art)
+               + text(line, 20, 60, 14.5, t["mute"]) + art)
 
 
 def ui(name):
     return "data:image/webp;base64," + base64.b64encode((HERE / "ui" / f"{name}.webp").read_bytes()).decode()
 
 
-def shot_card(t, title, line, kinds, shots, w=CW, h=CH, top=78, css="", cls="", delay=0, tall=None):
+def shot_card(t, title, line, kinds, shots, css="", cls="", delay=0, tall=None):
     """A card with a real screenshot running off its bottom edge.
 
     A second shot fades in over the first; with reduced motion set, the first one stays."""
-    x, iw = 20, w - 40
+    w, h, x, top = CW, CH, 20, 78
+    iw = w - 40
     window = f"M{x} {h}V{top + 8}q0-8 8-8h{iw - 16}q8 0 8 8V{h}"
     if len(shots) > 1 and not css:
         css = ("@keyframes swap{0%,42%{opacity:0}46%,92%{opacity:1}96%,100%{opacity:0}}"
@@ -222,7 +223,7 @@ def shot_card(t, title, line, kinds, shots, w=CW, h=CH, top=78, css="", cls="", 
                 f'preserveAspectRatio="xMidYMin slice" href="{ui(name)}"/>')
     return card(t, title, line, kinds, css,
                 f'<defs><clipPath id="u"><path d="{window}z"/></clipPath></defs><g clip-path="url(#u)">{img}</g>'
-                f'<path d="{window}" fill="none" stroke="{t["line"]}"/><path d="M10 {h - .5}H{w - 10}" stroke="{t["line"]}"/>', w, h)
+                f'<path d="{window}" fill="none" stroke="{t["line"]}"/><path d="M10 {h - .5}H{w - 10}" stroke="{t["line"]}"/>')
 
 
 def card_portpilot(t):
@@ -257,21 +258,17 @@ def card_550(t):
 
 
 def product_azureprep(t):
-    return shot_card(t, "AzurePrep", ("Practice exams for Azure and", "Microsoft certifications."), ("App",),
-                     ["azureprep-today", "azureprep-question"], PW, PH, 94, delay=2)
+    return shot_card(t, "AzurePrep", "Practice exams for Azure and Microsoft certifications.", ("App",),
+                     ["azureprep-today", "azureprep-question"], delay=2)
 
 
 def product_tagsheet(t):
     # one phone screen, scrolled from the item to the Save button and back
-    tall = 438
-    css = (f"@keyframes scroll{{0%,22%{{transform:none}}45%,78%{{transform:translateY({PH - 94 - tall}px)}}96%,100%{{transform:none}}}}"
+    tall = 688
+    css = (f"@keyframes scroll{{0%,22%{{transform:none}}45%,78%{{transform:translateY({CH - 78 - tall}px)}}96%,100%{{transform:none}}}}"
            ".scroll{animation:scroll 14s ease-in-out infinite}")
-    return shot_card(t, "TagSheet", ("Test and tag results on a", "phone, with or without signal."), ("App",),
-                     ["tagsheet-test"], PW, PH, 94, css, "scroll", tall=tall)
-
-
-def product_alight(t):
-    return shot_card(t, "Alight", ("Piano chords one at a time,", "with the keys lit."), ("App",), ["alight-play"], PW, PH, 94)
+    return shot_card(t, "TagSheet", "Test and tag results on a phone, with or without signal.", ("App",),
+                     ["tagsheet-test"], css, "scroll", tall=tall)
 
 
 def card_echoes(t):
@@ -302,7 +299,7 @@ def main():
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
     made = {"header": header_firefly, "product-azureprep": product_azureprep, "product-tagsheet": product_tagsheet,
-            "product-alight": product_alight, "card-portpilot": card_portpilot, "card-cornerman": card_cornerman,
+            "card-portpilot": card_portpilot, "card-cornerman": card_cornerman,
             "card-questlog": card_questlog, "card-bohm": card_bohm, "card-echoes": card_echoes, "card-550au": card_550,
             "card-alight": card_alight, "card-cosyarcade": card_cosy}
     for name, fn in made.items():
