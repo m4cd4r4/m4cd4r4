@@ -2,8 +2,6 @@
 
 The apps and tools I build are usually an attempt either to solve a problem of my own or to create something fun for my kids.
 
-**I’m looking for a front-end role with SEO and growth in it.** If that sounds like your team, I’d like to talk.
-
 [Website](https://macdaraomurchu.com) · [LinkedIn](https://www.linkedin.com/in/macdara-omurchu/) · [Solaisoft](https://solaisoft.com) · [hello@solaisoft.com](mailto:hello@solaisoft.com)
 
 ## Products
