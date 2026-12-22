@@ -502,6 +502,64 @@ def card_550(t):
     return card(t, "550 AU", "The Sun as a telescope, simulated with real physics.", ("App",), "".join(css), art)
 
 
+def card_alight(t):
+    whites, x0, y0, h = 20, 20, 78, 80
+    ww, left, semis = 373 / whites, "#5b9ab8", [0, 2, 4, 5, 7, 9, 11]
+    at = {semis[i % 7] + 12 * (i // 7): x0 + i * ww for i in range(whites)}
+    # each chord: two notes in the left hand together, then three in the right, one after another
+    chords = (((0, 7), (16, 19, 24)), ((7, 14), (19, 23, 26)), ((9, 16), (21, 24, 28)), ((5, 12), (17, 21, 24)))
+    css, lit = [], ""
+    for c, hands in enumerate(chords):
+        for hand, notes in enumerate(hands):
+            for i, note in enumerate(notes):
+                a, name = c * 25 + hand * (4 + i * 4), f"k{c}{hand}{i}"
+                fr = [(0, "opacity:0"), (a, "opacity:0"), (a + 1, "opacity:1"), (c * 25 + 22, "opacity:.85"), (c * 25 + 24.5, "opacity:0"), (100, "opacity:0")]
+                css.append(kf(name, fr[1:] if a == 0 else fr) + f".{name}{{opacity:{int(c == 0)};animation:{name} 11s linear infinite}}")
+                lit += (f'<rect class="{name}" x="{n(at[note] + 1.2)}" y="{y0}" width="{n(ww - 2.4)}" height="{h - 1}" rx="3" '
+                        f'fill="{EYE if hand else left}"/>')
+    w = "".join(f'<rect x="{n(x + .7)}" y="{y0}" width="{n(ww - 1.4)}" height="{h}" rx="3" fill="{t["key"]}" stroke="{t["line"]}" stroke-width=".8"/>'
+                for x in at.values())
+    b = "".join(f'<rect x="{n(x0 + (i + 1) * ww - 5.5)}" y="{y0 - 1}" width="11" height="48" rx="2" fill="{t["black"]}"/>'
+                for i in range(whites - 1) if i % 7 not in (2, 6))
+    return card(t, "Alight", "Free piano songs and lessons, with the keys lit.", ("App",), "".join(css), w + lit + b)
+
+
+def card_cosy(t):
+    dur, ground = 9, 156
+    tops = ((92, 136, 136), (176, 220, 122), (262, 306, 138))            # platforms: left, right, top
+    stops = [(34, ground), (74, ground), (114, 136), (198, 122), (284, 138), (344, ground)]
+    hops = [(3, 10, 0), (10, 21, 24), (28, 41, 30), (48, 61, 26), (68, 78, 18)]  # start %, end %, height
+    fr, nuts, css = [(0, f"transform:translate({stops[0][0]}px,{stops[0][1]}px)")], "", []
+    for i, (a, z, up) in enumerate(hops):
+        (x1, y1), (x2, y2) = stops[i], stops[i + 1]
+        for k in range(9):
+            u = k / 8
+            fr.append((a + (z - a) * u, f"transform:translate({n(x1 + (x2 - x1) * u)}px,{n(y1 + (y2 - y1) * u - 4 * up * u * (1 - u))}px)"))
+        if 0 < i < 4:
+            mid, x, y = (a + z) / 2, (x1 + x2) / 2 + 6, (y1 + y2) / 2 - up - 12
+            css.append(kf(f"n{i}", [(0, "opacity:1;transform:none"), (mid - 1, "opacity:1;transform:none"), (mid + 4, "opacity:0;transform:translateY(-12px)"),
+                                    (97, "opacity:0;transform:none"), (100, "opacity:1;transform:none")]) + f".n{i}{{animation:n{i} {dur}s linear infinite}}")
+            nuts += f'<circle class="n{i}" cx="{n(x)}" cy="{n(y)}" r="4.5" fill="{EYE}"/>'
+    end = f"transform:translate({stops[-1][0]}px,{stops[-1][1]}px)"
+    css.append(kf("hop", fr + [(100, end)]) + f".hop{{{end};animation:hop {dur}s linear infinite}}"
+               + kf("show", [(0, "opacity:0"), (3, "opacity:1"), (94, "opacity:1"), (98, "opacity:0"), (100, "opacity:0")])
+               + f".show{{animation:show {dur}s linear infinite}}"
+               + kf("flag", [(0, "transform:translateY(24px)"), (78, "transform:translateY(24px)"), (84, "transform:none"), (95, "transform:none"), (100, "transform:translateY(24px)")])
+               + f".flag{{animation:flag {dur}s ease-out infinite}}"
+               "@keyframes tail{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(12deg)}}.tail{transform-origin:-9px -7px;animation:tail 1.1s ease-in-out infinite}")
+    land = f'<rect x="20" y="{ground}" width="373" height="6" rx="3" fill="{t["dim"]}"/>'
+    land += "".join(f'<rect x="{a}" y="{y}" width="{b - a}" height="6" rx="3" fill="{t["dim"]}"/>' for a, b, y in tops)
+    pole = (f'<g class="flag"><path d="M373 101h-19l5 7-5 7h19z" fill="{EYE}"/></g>'
+            f'<path d="M374 {ground}V98" stroke="{t["mute"]}" stroke-width="2.5" stroke-linecap="round"/>')
+    c, rim = t["cat"], f'stroke="{t["rim"]}" stroke-opacity="{t["rim_o"]}" stroke-width="1"'
+    cat = (f'<g class="show"><g class="hop"><path class="tail" d="M-9 -7q-9 -2 -7 -13" fill="none" stroke="{t["rim"]}" stroke-width="3.6" stroke-linecap="round"/>'
+           f'<path d="M-11 0v-6q0 -8 9 -8h8q6 0 6 7v7h-4v-4h-11v4z" fill="{c}" {rim}/>'
+           f'<path d="M2 -21l1 -8 5 4h5l5 -4 1 8q1 10 -8.500 10t-8.500 -10z" fill="{c}" {rim}/>'
+           f'<circle cx="8" cy="-19.500" r="1.500" fill="{EYE}"/><circle cx="14" cy="-19.500" r="1.500" fill="{EYE}"/>'
+           '<ellipse cx="11" cy="-14.500" rx="3.400" ry="2.400" fill="#fff"/></g></g>')
+    return card(t, "Cosy Arcade", "Four small browser games for young children.", ("App",), "".join(css), land + pole + nuts + cat)
+
+
 def main():
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
@@ -512,7 +570,8 @@ def main():
     else:
         made = {"header": header_firefly, "product-azureprep": product_azureprep, "product-tagsheet": product_tagsheet,
                 "product-alight": product_alight, "card-portpilot": card_portpilot, "card-cornerman": card_cornerman,
-                "card-questlog": card_questlog, "card-bohm": card_bohm, "card-echoes": card_echoes, "card-550au": card_550}
+                "card-questlog": card_questlog, "card-bohm": card_bohm, "card-echoes": card_echoes, "card-550au": card_550,
+                "card-alight": card_alight, "card-cosyarcade": card_cosy}
     for name, fn in made.items():
         for theme, t in THEMES.items():
             s = fn(t)
