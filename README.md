@@ -24,9 +24,10 @@ More about AzurePrep and TagSheet at [**macdaraomurchu.com**](https://macdaraomu
 
 ## Merged into other projects
 
-- [astropy #19404](https://github.com/astropy/astropy/pull/19404): fixed silent data corruption when assigning to a FITS table slice with negative indices
-- [sunpy #8528](https://github.com/sunpy/sunpy/pull/8528): corrected the SUIT colour maps to match the official payload gradients
+- [astropy #19389](https://github.com/astropy/astropy/pull/19389): stopped a needless log message when the unit you pass matches the file's own
 - [bellingcat/auto-archiver #377](https://github.com/bellingcat/auto-archiver/pull/377): detects content that has been removed or is unavailable
 - [hotosm/drone-tm #752](https://github.com/hotosm/drone-tm/pull/752): more reliable parsing of the area a drone has to map
 - [spacepy #832](https://github.com/spacepy/spacepy/pull/832): fixed a crash when reading times from some file names
 - Also in [astroquery](https://github.com/astropy/astroquery/pull/3551), [astroplan](https://github.com/astropy/astroplan/pull/636), [OpenFn/lightning](https://github.com/OpenFn/lightning/pull/4590), [space-squid](https://github.com/zardoy/space-squid/pull/16) and [ifme](https://github.com/ifmeorg/ifme/pull/2402)
+
+Reviewed: [astropy #19404](https://github.com/astropy/astropy/pull/19404), where the author adopted my approach for reversed slices and added the test I suggested.
