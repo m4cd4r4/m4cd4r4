@@ -10,7 +10,6 @@ animations are off and the resting drawing shows.
 """
 import base64
 import math
-import random
 import sys
 from pathlib import Path
 
@@ -259,10 +258,9 @@ def card_cosy(t):
     return shot_card(t, "Cosy Arcade", "Four small browser games for young children.", ("App",), ["cosyarcade", "cosyarcade-intro"], **LIVE)
 
 
-def card_cosmos(t, wide=False):
-    end = "-wide" if wide else ""
+def card_cosmos(t):
     return shot_card(t, "Cosmos Collective", "Real astronomical data, made to explore.", ("App",),
-                     [f"cosmos-webb{end}", f"cosmos-explore{end}"], delay=5, wide=wide)
+                     ["cosmos-webb", "cosmos-explore"], delay=5)
 
 
 def product_solaisoft(t, wide=False):
@@ -280,37 +278,13 @@ def product_tagsheet(t):
                      ["tagsheet-scan", "tagsheet-film"], **LIVE)
 
 
-def card_echoes(t):
-    rnd, css, art = random.Random(11), [], ""
-    css.append("@keyframes rip{0%{transform:scale(.02);opacity:.9}38%,100%{transform:scale(1);opacity:0}}"
-               ".rip{transform-origin:44px 157px;opacity:0;animation:rip 7s ease-out infinite}")
-    hits = {(1, 7), (4, 2), (6, 8), (3, 9)}
-    k = 0
-    for col in range(8):
-        for row in range(11):
-            x, y, w = 84 + col * 39.5, 82 + row * 14, 14 + rnd.random() * 17
-            art += f'<rect x="{n(x)}" y="{n(y)}" width="{n(w)}" height="4" rx="2" fill="{t["dim"]}"/>'
-            if (col, row) in hits:
-                a = math.hypot(x - 44, y - 157) / 360 * 38 * .62
-                css.append(kf(f"r{k}", [(0, "opacity:0"), (a, "opacity:0"), (a + 3, "opacity:1"), (80, "opacity:1"), (92, "opacity:0"), (100, "opacity:0")])
-                           + f".r{k}{{animation:r{k} 7s linear infinite}}")
-                art += (f'<g class="r{k}"><rect x="{n(x - 4)}" y="{n(y - 4)}" width="{n(w + 8)}" height="12" rx="6" fill="{EYE}" opacity=".22"/>'
-                        f'<rect x="{n(x)}" y="{n(y)}" width="{n(w)}" height="4" rx="2" fill="{EYE}"/></g>')
-                k += 1
-    ring = "".join(f'<circle class="rip" style="animation-delay:{d}s" cx="44" cy="157" r="360" fill="none" stroke="{EYE}" stroke-width="{w}"/>'
-                   for d, w in ((0, 3), (.25, 1.5)))
-    glass = f'<g fill="none" stroke="{t["fg"]}" stroke-width="2.600" stroke-linecap="round"><circle cx="42" cy="155" r="9"/><path d="M49 162l8 8"/></g>'
-    clip = '<defs><clipPath id="k"><rect x="20" y="72" width="373" height="158"/></clipPath></defs>'
-    return card(t, "claude-echoes", "Search every Claude Code chat by meaning.", ("Self-hosted",), "".join(css), clip + art + f'<g clip-path="url(#k)">{ring}</g>' + glass)
-
-
 def main():
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
     made = {"header": header_firefly, "product-azureprep": product_azureprep, "product-tagsheet": product_tagsheet,
             "card-portpilot": card_portpilot, "card-cornerman": card_cornerman,
-            "card-questlog": card_questlog, "card-echoes": card_echoes, "card-cosmos": card_cosmos,
-            "card-cosmos-wide": lambda t: card_cosmos(t, True), "product-solaisoft": product_solaisoft,
+            "card-questlog": card_questlog, "card-cosmos": card_cosmos,
+            "product-solaisoft": product_solaisoft,
             "product-solaisoft-wide": lambda t: product_solaisoft(t, True),
             "card-alight": card_alight, "card-cosyarcade": card_cosy}
     for name, fn in made.items():
