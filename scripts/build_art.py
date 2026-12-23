@@ -227,12 +227,23 @@ def shot_card(t, title, line, kinds, shots, css="", cls="", delay=0, tall=None, 
                 f'<path d="{window}" fill="none" stroke="{t["line"]}"/><path d="M10 {h - .5}H{w - 10}" stroke="{t["line"]}"/>', wide)
 
 
+# An animated WebP over its still: with reduced motion set, only the still shows
+LIVE = dict(css="@media (prefers-reduced-motion:reduce){.live{display:none}}", cls="live")
+
+
+def themed(t, name):
+    theme = "dark" if t is THEMES["dark"] else "light"
+    return [f"{name}-{theme}", f"{name}-live-{theme}"]
+
+
 def card_portpilot(t):
-    return shot_card(t, "PortPilot", "Every dev server you have running, and who started it.", ("App", "Plugin", "Extension"), ["portpilot"])
+    # the VS Code panel: a server Claude started crashes and comes back, then all five start one by one
+    return shot_card(t, "PortPilot", "Every dev server you have running, and who started it.", ("App", "Plugin", "Extension"),
+                     themed(t, "portpilot"), **LIVE)
 
 
 def card_alight(t):
-    return shot_card(t, "Alight", "Free piano songs and lessons, with the keys lit.", ("App",), ["alight-home"])
+    return shot_card(t, "Alight", "Free piano songs and lessons, with the keys lit.", ("App",), ["alight-home", "alight-loop"], delay=6)
 
 
 def card_cornerman(t):
@@ -241,13 +252,11 @@ def card_cornerman(t):
 
 
 def card_questlog(t):
-    theme = "dark" if t is THEMES["dark"] else "light"
-    return shot_card(t, "Questlog", "Shows what every Claude Code session is doing.", ("Plugin", "Extension"), [f"questlog-{theme}"])
+    return shot_card(t, "Questlog", "Shows what every Claude Code session is doing.", ("Plugin", "Extension"), themed(t, "questlog"), **LIVE)
 
 
 def card_cosy(t):
-    return shot_card(t, "Cosy Arcade", "Four small browser games for young children.", ("App",), ["cosyarcade", "cosyarcade-intro"],
-                     css="@media (prefers-reduced-motion:reduce){.live{display:none}}", cls="live")
+    return shot_card(t, "Cosy Arcade", "Four small browser games for young children.", ("App",), ["cosyarcade", "cosyarcade-intro"], **LIVE)
 
 
 def card_cosmos(t, wide=False):
