@@ -259,8 +259,9 @@ def card_cosy(t):
 
 
 def card_cosmos(t):
+    # the clip is the dive to the Sun, then five clear seconds that show the still under it
     return shot_card(t, "Cosmos Collective", "Real astronomical data, made to explore.", ("App",),
-                     ["cosmos-webb", "cosmos-explore"], delay=5)
+                     ["cosmos-webb", "cosmos-dive"], **LIVE)
 
 
 def product_solaisoft(t, wide=False):
