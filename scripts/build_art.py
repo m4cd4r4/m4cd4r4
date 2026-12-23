@@ -206,7 +206,7 @@ def ui(name):
     return "data:image/webp;base64," + base64.b64encode((HERE / "ui" / f"{name}.webp").read_bytes()).decode()
 
 
-def shot_card(t, title, line, kinds, shots, css="", cls="", delay=0, tall=None, wide=False):
+def shot_card(t, title, line, kinds, shots, css="", cls="", delay=0, wide=False):
     """A card with a real screenshot running off its bottom edge.
 
     A second shot fades in over the first; with reduced motion set, the first one stays."""
@@ -220,7 +220,7 @@ def shot_card(t, title, line, kinds, shots, css="", cls="", delay=0, tall=None, 
     img = ""
     for i, name in enumerate(shots):
         moving = f'class="{cls}" ' if cls and i == len(shots) - 1 else ""
-        img += (f'<image {moving}x="{x}" y="{top}" width="{iw}" height="{tall or h - top}" '
+        img += (f'<image {moving}x="{x}" y="{top}" width="{iw}" height="{h - top}" '
                 f'preserveAspectRatio="xMidYMin slice" href="{ui(name)}"/>')
     return card(t, title, line, kinds, css,
                 f'<defs><clipPath id="u"><path d="{window}z"/></clipPath></defs><g clip-path="url(#u)">{img}</g>'
@@ -275,12 +275,9 @@ def product_azureprep(t):
 
 
 def product_tagsheet(t):
-    # one phone screen, scrolled from the item to the Save button and back
-    tall = 688
-    css = (f"@keyframes scroll{{0%,22%{{transform:none}}45%,78%{{transform:translateY({CH - 78 - tall}px)}}96%,100%{{transform:none}}}}"
-           ".scroll{animation:scroll 14s ease-in-out infinite}")
+    # the film from the product page: test a kettle, tag it, scan the tag, save it in the app
     return shot_card(t, "TagSheet", "Test and tag results on a phone, with or without signal.", ("App",),
-                     ["tagsheet-test"], css, "scroll", tall=tall)
+                     ["tagsheet-scan", "tagsheet-film"], **LIVE)
 
 
 def card_echoes(t):
